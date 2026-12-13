@@ -1,6 +1,6 @@
 #!/bin/sh
 # Render the game's own screenshot scenes (game/index.html?shot=...) with headless Chrome and save
-# them as JPEGs under screenshots/ (the dossier caps each file at 256 KiB; the first by name is the cover).
+# them as 1280x720 JPEGs under screenshots/ (the gate caps each at 256 KiB and a 1280 px long side; the first by name is the cover).
 # macOS: needs Google Chrome and sips. Usage: sh tools/shots.sh
 set -e
 cd "$(dirname "$0")/.."
@@ -15,7 +15,8 @@ for pair in 1-battle:battle 2-volley:skill 3-title:title 4-victory:victory; do
     --screenshot="$TMP/$name.png" "file://$PWD/game/index.html?shot=$scene" 2>/dev/null
   q=82
   while :; do
-    sips -s format jpeg -s formatOptions "$q" "$TMP/$name.png" --out "screenshots/$name.jpg" >/dev/null
+    # the gate takes a long side of at most 1280 px: render at 1600x900 for crisp text, then scale to 1280x720
+    sips -s format jpeg -s formatOptions "$q" --resampleWidth 1280 "$TMP/$name.png" --out "screenshots/$name.jpg" >/dev/null
     size=$(wc -c < "screenshots/$name.jpg")
     [ "$size" -le 250000 ] || [ "$q" -le 40 ] && break
     q=$((q - 8))
